@@ -7,6 +7,15 @@ import 'package:adarsh_portfolio/widgets/section_header.dart';
 class SkillsSection extends StatelessWidget {
   const SkillsSection({super.key});
 
+  static const List<Color> _groupAccents = [
+    PortfolioColors.primary,
+    PortfolioColors.accent,
+    PortfolioColors.indigo,
+    PortfolioColors.purple,
+    PortfolioColors.amber,
+    PortfolioColors.primaryDim,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
@@ -19,7 +28,12 @@ class SkillsSection extends StatelessWidget {
         (i + columns).clamp(0, ResumeData.skillGroups.length),
       );
       if (columns == 1) {
-        rows.add(_SkillGroupCard(group: slice.first));
+        rows.add(
+          _SkillGroupCard(
+            group: slice.first,
+            accent: _groupAccents[i % _groupAccents.length],
+          ),
+        );
       } else {
         rows.add(
           IntrinsicHeight(
@@ -30,7 +44,11 @@ class SkillsSection extends StatelessWidget {
                   if (c > 0) const SizedBox(width: 18),
                   Expanded(
                     child: c < slice.length
-                        ? _SkillGroupCard(group: slice[c])
+                        ? _SkillGroupCard(
+                            group: slice[c],
+                            accent:
+                                _groupAccents[(i + c) % _groupAccents.length],
+                          )
                         : const SizedBox.shrink(),
                   ),
                 ],
@@ -61,33 +79,29 @@ class SkillsSection extends StatelessWidget {
 }
 
 class _SkillGroupCard extends StatelessWidget {
-  const _SkillGroupCard({required this.group});
+  const _SkillGroupCard({required this.group, required this.accent});
 
   final SkillGroup group;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
     return HoverCard(
       padding: const EdgeInsets.all(20),
+      accentColor: accent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(9),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: PortfolioColors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: PortfolioColors.primary.withValues(alpha: 0.25),
-                  ),
+                  color: accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: accent.withValues(alpha: 0.3)),
                 ),
-                child: Icon(
-                  group.icon,
-                  size: 19,
-                  color: PortfolioColors.primary,
-                ),
+                child: Icon(group.icon, size: 19, color: accent),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -116,7 +130,9 @@ class _SkillGroupCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: PortfolioColors.codeSurface,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: PortfolioColors.borderStrong),
+                    border: Border.all(
+                      color: PortfolioColors.borderStrong,
+                    ),
                   ),
                   child: Text(
                     skill,

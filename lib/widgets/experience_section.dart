@@ -9,6 +9,9 @@ class ExperienceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final showRail = width >= 640;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -18,20 +21,100 @@ class ExperienceSection extends StatelessWidget {
           subtitle:
               'Building scalable, user-centric mobile products across e-commerce, delivery logistics, healthcare, and enterprise tools.',
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 30),
         for (int i = 0; i < ResumeData.experiences.length; i++) ...[
-          if (i > 0) const SizedBox(height: 18),
-          _ExperienceCard(item: ResumeData.experiences[i]),
+          if (i > 0) const SizedBox(height: 20),
+          _TimelineEntry(
+            item: ResumeData.experiences[i],
+            showRail: showRail,
+            isLast: i == ResumeData.experiences.length - 1,
+          ),
         ],
       ],
     );
   }
 }
 
-class _ExperienceCard extends StatelessWidget {
-  const _ExperienceCard({required this.item});
+class _TimelineEntry extends StatelessWidget {
+  const _TimelineEntry({
+    required this.item,
+    required this.showRail,
+    required this.isLast,
+  });
 
   final ExperienceItem item;
+  final bool showRail;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = item.isCurrent
+        ? PortfolioColors.accent
+        : PortfolioColors.primary;
+    final card = _ExperienceCard(item: item, accent: accent);
+
+    if (!showRail) return card;
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 28,
+            child: Column(
+              children: [
+                const SizedBox(height: 24),
+                Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: accent,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: PortfolioColors.background,
+                      width: 2.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: accent.withValues(alpha: 0.65),
+                        blurRadius: 12,
+                      ),
+                    ],
+                  ),
+                ),
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      margin: const EdgeInsets.only(top: 8),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            accent.withValues(alpha: 0.7),
+                            PortfolioColors.primary.withValues(alpha: 0.2),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(child: card),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExperienceCard extends StatelessWidget {
+  const _ExperienceCard({required this.item, required this.accent});
+
+  final ExperienceItem item;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +123,7 @@ class _ExperienceCard extends StatelessWidget {
 
     return HoverCard(
       padding: EdgeInsets.all(isCompact ? 18 : 24),
+      accentColor: accent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -55,23 +139,20 @@ class _ExperienceCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      width: 11,
-                      height: 11,
+                      padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: item.isCurrent
-                            ? PortfolioColors.accent
-                            : PortfolioColors.primary,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color:
-                                (item.isCurrent
-                                        ? PortfolioColors.accent
-                                        : PortfolioColors.primary)
-                                    .withValues(alpha: 0.45),
-                            blurRadius: 10,
-                          ),
-                        ],
+                        color: accent.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(11),
+                        border: Border.all(
+                          color: accent.withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: Icon(
+                        item.isCurrent
+                            ? Icons.workspace_premium_outlined
+                            : Icons.terminal_rounded,
+                        size: 20,
+                        color: accent,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -90,8 +171,8 @@ class _ExperienceCard extends StatelessWidget {
                           const SizedBox(height: 3),
                           Text(
                             '${item.company} • ${item.location}',
-                            style: const TextStyle(
-                              color: PortfolioColors.primary,
+                            style: TextStyle(
+                              color: accent,
                               fontSize: 14.5,
                               fontWeight: FontWeight.w600,
                             ),
@@ -113,7 +194,7 @@ class _ExperienceCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(
                       color: item.isCurrent
-                          ? PortfolioColors.accent.withValues(alpha: 0.35)
+                          ? PortfolioColors.accent.withValues(alpha: 0.38)
                           : PortfolioColors.borderStrong,
                     ),
                   ),
@@ -124,7 +205,7 @@ class _ExperienceCard extends StatelessWidget {
                           ? PortfolioColors.accent
                           : PortfolioColors.textSecondary,
                       fontFamily: 'monospace',
-                      fontSize: 12.5,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -140,12 +221,12 @@ class _ExperienceCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 6),
+                Padding(
+                  padding: const EdgeInsets.only(top: 5),
                   child: Icon(
                     Icons.chevron_right_rounded,
                     size: 16,
-                    color: PortfolioColors.primary,
+                    color: accent,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -155,7 +236,7 @@ class _ExperienceCard extends StatelessWidget {
                     style: const TextStyle(
                       color: PortfolioColors.textSecondary,
                       fontSize: 14.5,
-                      height: 1.6,
+                      height: 1.62,
                     ),
                   ),
                 ),

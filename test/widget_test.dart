@@ -25,7 +25,7 @@ void main() {
     await pumpAtSize(const Size(390, 844));
   });
 
-  testWidgets('Project category filter updates displayed projects', (
+  testWidgets('Interactive IDE tabs, project filter, and case-study modal work', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1440, 900);
@@ -35,6 +35,10 @@ void main() {
     await tester.pumpWidget(const AdarshPortfolioApp());
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('capabilities.yaml'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Cashfree, Razorpay'), findsOneWidget);
+
     final filterFinder = find.textContaining('Real-Time & Maps');
     await tester.ensureVisible(filterFinder);
     await tester.tap(filterFinder);
@@ -42,5 +46,16 @@ void main() {
 
     expect(find.text('Dottimo'), findsOneWidget);
     expect(find.text('HomiFresh'), findsNothing);
+
+    final dottimoFinder = find.text('Dottimo');
+    await tester.ensureVisible(dottimoFinder);
+    await tester.tap(dottimoFinder);
+    await tester.pumpAndSettle();
+
+    expect(find.text('KEY CONTRIBUTIONS & ARCHITECTURE'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('KEY CONTRIBUTIONS & ARCHITECTURE'), findsNothing);
   });
 }

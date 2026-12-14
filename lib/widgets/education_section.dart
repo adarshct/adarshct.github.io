@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:adarsh_portfolio/data/resume_data.dart';
 import 'package:adarsh_portfolio/theme/portfolio_theme.dart';
+import 'package:adarsh_portfolio/utils/link_helper.dart';
 import 'package:adarsh_portfolio/widgets/hover_card.dart';
 import 'package:adarsh_portfolio/widgets/section_header.dart';
 
@@ -52,15 +53,25 @@ class _EducationCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(
-                Icons.school_outlined,
-                color: PortfolioColors.primary,
-                size: 21,
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: PortfolioColors.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: PortfolioColors.primary.withValues(alpha: 0.28),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.school_outlined,
+                  color: PortfolioColors.primary,
+                  size: 19,
+                ),
               ),
-              SizedBox(width: 10),
-              Expanded(
+              const SizedBox(width: 12),
+              const Expanded(
                 child: Text(
                   'Education',
                   style: TextStyle(
@@ -72,7 +83,7 @@ class _EducationCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
           for (int i = 0; i < ResumeData.education.length; i++) ...[
             if (i > 0) ...[
               const SizedBox(height: 16),
@@ -150,18 +161,29 @@ class _LanguagesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return HoverCard(
       padding: const EdgeInsets.all(22),
+      accentColor: PortfolioColors.accent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(
-                Icons.translate_rounded,
-                color: PortfolioColors.accent,
-                size: 20,
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: PortfolioColors.accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: PortfolioColors.accent.withValues(alpha: 0.28),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.translate_rounded,
+                  color: PortfolioColors.accent,
+                  size: 19,
+                ),
               ),
-              SizedBox(width: 10),
-              Expanded(
+              const SizedBox(width: 12),
+              const Expanded(
                 child: Text(
                   'Languages & Info',
                   style: TextStyle(
@@ -173,7 +195,7 @@ class _LanguagesCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
           const Text(
             'Languages Spoken',
             style: TextStyle(
@@ -197,7 +219,7 @@ class _LanguagesCard extends StatelessWidget {
                     color: PortfolioColors.accent.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: PortfolioColors.accent.withValues(alpha: 0.3),
+                      color: PortfolioColors.accent.withValues(alpha: 0.32),
                     ),
                   ),
                   child: Text(
@@ -213,7 +235,7 @@ class _LanguagesCard extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           const Divider(color: PortfolioColors.border, height: 1),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           const Row(
             children: [
               Icon(
@@ -232,6 +254,44 @@ class _LanguagesCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          GestureDetector(
+            onTap: () => LinkHelper.copy(
+              context,
+              value: ResumeData.portfolioUrl,
+              label: 'Portfolio URL',
+            ),
+            child: const MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.public_rounded,
+                    size: 16,
+                    color: PortfolioColors.accent,
+                  ),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      ResumeData.portfolioUrl,
+                      style: TextStyle(
+                        color: PortfolioColors.primary,
+                        fontFamily: 'monospace',
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Icon(
+                    Icons.copy_rounded,
+                    size: 14,
+                    color: PortfolioColors.textMuted,
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),

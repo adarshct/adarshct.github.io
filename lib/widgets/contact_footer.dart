@@ -42,7 +42,7 @@ class ContactFooter extends StatelessWidget {
         icon: Icons.work_outline_rounded,
         title: 'LinkedIn',
         subtitle: 'linkedin.com/in/adarshc08',
-        accentColor: PortfolioColors.primary,
+        accentColor: PortfolioColors.indigo,
         onTap: () => LinkHelper.open(context, ResumeData.linkedInUrl),
       ),
       _ContactTile(
@@ -88,7 +88,113 @@ class ContactFooter extends StatelessWidget {
           subtitle:
               'Reach out via email, phone, LinkedIn, or GitHub to discuss Flutter mobile roles and collaborations.',
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 26),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                PortfolioColors.primary.withValues(alpha: 0.14),
+                PortfolioColors.indigo.withValues(alpha: 0.10),
+                PortfolioColors.surface,
+              ],
+            ),
+            border: Border.all(
+              color: PortfolioColors.primary.withValues(alpha: 0.35),
+            ),
+          ),
+          child: Wrap(
+            spacing: 20,
+            runSpacing: 16,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Looking for a Flutter Developer?',
+                    style: TextStyle(
+                      color: PortfolioColors.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  SizedBox(height: 5),
+                  Text(
+                    'Clean Architecture, BLoC/Cubit, GetX, Firebase, payments, and real-time mobile apps.',
+                    style: TextStyle(
+                      color: PortfolioColors.textSecondary,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: () =>
+                        LinkHelper.open(context, 'mailto:${ResumeData.email}'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: PortfolioColors.primary,
+                      foregroundColor: PortfolioColors.background,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 14,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                    ),
+                    icon: const Icon(Icons.mail_outline_rounded, size: 17),
+                    label: const Text(
+                      'Send Email',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => LinkHelper.copy(
+                      context,
+                      value: ResumeData.portfolioUrl,
+                      label: 'Portfolio URL',
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: PortfolioColors.textPrimary,
+                      side: const BorderSide(
+                        color: PortfolioColors.borderStrong,
+                      ),
+                      backgroundColor: PortfolioColors.codeSurface,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                    ),
+                    icon: const Icon(
+                      Icons.link_rounded,
+                      size: 17,
+                      color: PortfolioColors.accent,
+                    ),
+                    label: const Text(
+                      'Copy Portfolio Link',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
         ...rows,
         const SizedBox(height: 52),
         const Divider(color: PortfolioColors.border, height: 1),
@@ -145,6 +251,7 @@ class _ContactTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return HoverCard(
       padding: const EdgeInsets.all(18),
+      accentColor: accentColor,
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,10 +259,13 @@ class _ContactTile extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(9),
+                  color: accentColor.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: accentColor.withValues(alpha: 0.28),
+                  ),
                 ),
                 child: Icon(icon, size: 18, color: accentColor),
               ),
@@ -172,10 +282,10 @@ class _ContactTile extends StatelessWidget {
                   ),
                 )
               else
-                const Icon(
+                Icon(
                   Icons.open_in_new_rounded,
                   size: 16,
-                  color: PortfolioColors.textMuted,
+                  color: accentColor,
                 ),
             ],
           ),

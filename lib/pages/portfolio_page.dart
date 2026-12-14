@@ -26,7 +26,19 @@ class _PortfolioPageState extends State<PortfolioPage> {
   final _educationKey = GlobalKey();
   final _contactKey = GlobalKey();
 
+  double _scrollOffset = 0;
+  double _scrollProgress = 0;
+  int _activeIndex = 0;
   bool _showBackToTop = false;
+
+  late final List<GlobalKey> _sectionKeys = [
+    _aboutKey,
+    _experienceKey,
+    _projectsKey,
+    _skillsKey,
+    _educationKey,
+    _contactKey,
+  ];
 
   @override
   void initState() {
@@ -36,10 +48,44 @@ class _PortfolioPageState extends State<PortfolioPage> {
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
-    final shouldShow = _scrollController.offset > 420;
-    if (shouldShow != _showBackToTop) {
-      setState(() => _showBackToTop = shouldShow);
+    final position = _scrollController.position;
+    final offset = position.pixels;
+    final maxScroll = position.maxScrollExtent;
+    final progress = maxScroll > 0 ? (offset / maxScroll).clamp(0.0, 1.0) : 0.0;
+    final shouldShow = offset > 420;
+    final activeIdx = _computeActiveSection(maxScroll, offset);
+
+    if (offset != _scrollOffset ||
+        progress != _scrollProgress ||
+        shouldShow != _showBackToTop ||
+        activeIdx != _activeIndex) {
+      setState(() {
+        _scrollOffset = offset;
+        _scrollProgress = progress;
+        _showBackToTop = shouldShow;
+        _activeIndex = activeIdx;
+      });
     }
+  }
+
+  int _computeActiveSection(double maxScroll, double offset) {
+    if (maxScroll > 0 && offset >= maxScroll - 80) {
+      return _sectionKeys.length - 1;
+    }
+
+    int current = 0;
+    for (int i = 0; i < _sectionKeys.length; i++) {
+      final ctx = _sectionKeys[i].currentContext;
+      if (ctx == null) continue;
+      final renderObj = ctx.findRenderObject();
+      if (renderObj is RenderBox && renderObj.hasSize) {
+        final top = renderObj.localToGlobal(Offset.zero).dy;
+        if (top <= 190) {
+          current = i;
+        }
+      }
+    }
+    return current;
   }
 
   Future<void> _scrollToTop() async {
@@ -55,7 +101,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
     if (targetContext == null) return;
     await Scrollable.ensureVisible(
       targetContext,
-      duration: const Duration(milliseconds: 520),
+      duration: const Duration(milliseconds: 540),
       curve: Curves.easeOutCubic,
       alignment: 0.04,
     );
@@ -72,10 +118,11 @@ class _PortfolioPageState extends State<PortfolioPage> {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final horizontalPad = PortfolioLayout.horizontalPadding(width);
-    final sectionGap = width >= 720 ? 84.0 : 56.0;
+    final sectionGap = width >= 720 ? 92.0 : 60.0;
 
     return Scaffold(
       body: DeveloperBackground(
+        scrollOffset: _scrollOffset,
         child: SafeArea(
           bottom: false,
           child: Stack(
@@ -84,6 +131,8 @@ class _PortfolioPageState extends State<PortfolioPage> {
                 children: [
                   DevNavBar(
                     onBrandTap: _scrollToTop,
+                    activeIndex: _activeIndex,
+                    scrollProgress: _scrollProgress,
                     destinations: [
                       NavDestination(
                         label: 'About',
@@ -117,7 +166,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
                         controller: _scrollController,
                         padding: EdgeInsets.symmetric(
                           horizontal: horizontalPad,
-                          vertical: width >= 720 ? 52 : 30,
+                          vertical: width >= 720 ? 54 : 30,
                         ),
                         child: Center(
                           child: ConstrainedBox(
@@ -174,25 +223,38 @@ class _PortfolioPageState extends State<PortfolioPage> {
               Positioned(
                 right: 22,
                 bottom: 22,
-                child: AnimatedOpacity(
-                  opacity: _showBackToTop ? 1 : 0,
-                  duration: const Duration(milliseconds: 200),
-                  child: IgnorePointer(
-                    ignoring: !_showBackToTop,
-                    child: FloatingActionButton.small(
-                      tooltip: 'Back to top',
-                      backgroundColor: PortfolioColors.surfaceElevated,
-                      foregroundColor: PortfolioColors.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(
-                          color: PortfolioColors.primary.withValues(
-                            alpha: 0.45,
+                child: AnimatedScale(
+                  scale: _showBackToTop ? 1.0 : 0.85,
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutBack,
+                  child: AnimatedOpacity(
+                    opacity: _showBackToTop ? 1 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: IgnorePointer(
+                      ignoring: !_showBackToTop,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: PortfolioColors.brandGradient,
+                          borderRadius: BorderRadius.circular(13),
+                          boxShadow: [
+                            BoxShadow(
+                              color: PortfolioColors.primary.withValues(
+                                alpha: 0.35,
+                              ),
+                              blurRadius: 18,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: IconButton(
+                          tooltip: 'Back to top',
+                          onPressed: _scrollToTop,
+                          icon: const Icon(
+                            Icons.keyboard_arrow_up_rounded,
+                            color: PortfolioColors.background,
                           ),
                         ),
                       ),
-                      onPressed: _scrollToTop,
-                      child: const Icon(Icons.keyboard_arrow_up_rounded),
                     ),
                   ),
                 ),
